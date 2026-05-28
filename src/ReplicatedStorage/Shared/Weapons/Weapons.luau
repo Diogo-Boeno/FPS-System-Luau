@@ -39,8 +39,8 @@ local Weapons: { [string]: WeaponConfig } = {
 		Animations = {
 			-- Publique cada anim no Studio e cole o id aqui. Idle precisa ser Looped.
 			Idle = "rbxassetid://0",
-			Fire = "rbxassetid://0",
-			Reload = "rbxassetid://0",
+			Fire = "rbxassetid://112208517863417",
+			Reload = "rbxassetid://91644225486642",
 		},
 	},
 }
