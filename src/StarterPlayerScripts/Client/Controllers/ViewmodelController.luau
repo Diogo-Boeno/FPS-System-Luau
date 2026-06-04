@@ -39,6 +39,17 @@ function ViewmodelController:_update()
 	self._model:PivotTo(CameraController:GetCFrame())
 end
 
+function ViewmodelController:SetVisible(visible: boolean)
+	if not self._model then return end
+	-- LocalTransparencyModifier preserva a transparência original de cada parte;
+	-- 1 esconde por completo, 0 devolve ao valor configurado no modelo.
+	for _, descendant in self._model:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			descendant.LocalTransparencyModifier = if visible then 0 else 1
+		end
+	end
+end
+
 function ViewmodelController:GetMuzzle(): Attachment?
 	if not self._model then return nil end
 	return self._model:FindFirstChild("Muzzle", true) :: Attachment?

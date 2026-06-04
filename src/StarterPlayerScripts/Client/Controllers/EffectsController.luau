@@ -25,6 +25,8 @@ local IMPACT_LIFETIME = 8 -- segundos da marca na superfície
 -- Para uma marca de bala "real", adicione um Decal/Texture com seu asset id em _impact.
 local IMPACT_TEXTURE: string? = nil
 
+local MUZZLE_FLASH_COUNT = 1 -- partículas emitidas no "bang" por tiro
+
 local CameraController -- injetado em init
 local ViewmodelController --
 
@@ -43,8 +45,10 @@ function EffectsController:start()
 		if #self._pending == 0 then return end
 
 		-- Lido aqui (após o ViewmodelUpdate), então bate com o cano renderizado.
-		local from = self:_muzzlePosition()
+		local muzzle = ViewmodelController:GetMuzzle()
+		local from = if muzzle then muzzle.WorldPosition else CameraController:GetCFrame().Position
 		for _, shot in self._pending do
+			self:_muzzleFlash(muzzle)
 			self:_tracer(from, shot.to)
 			self:_bullet(from, shot.to, shot.normal)
 		end
@@ -52,13 +56,13 @@ function EffectsController:start()
 	end)
 end
 
--- Origem dos efeitos: ponta do cano do viewmodel, com fallback pra câmera.
-function EffectsController:_muzzlePosition(): Vector3
-	local muzzle = ViewmodelController:GetMuzzle()
-	if muzzle then
-		return muzzle.WorldPosition
+-- Clarão do cano: emite o ParticleEmitter "bang" que mora dentro do Muzzle.
+function EffectsController:_muzzleFlash(muzzle: Attachment?)
+	if not muzzle then return end
+	local bang = muzzle:FindFirstChild("bang")
+	if bang and bang:IsA("ParticleEmitter") then
+		bang:Emit(MUZZLE_FLASH_COUNT)
 	end
-	return CameraController:GetCFrame().Position
 end
 
 -- Chamado no Heartbeat. Só enfileira: o destino (hitPos) é um ponto fixo no mundo,

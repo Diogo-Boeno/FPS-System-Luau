@@ -10,6 +10,7 @@ local InputController     -- injetado em init
 local AnimationController --
 local CameraController    --
 local EffectsController   --
+local ViewmodelController --
 
 local player = Players.LocalPlayer
 
@@ -27,6 +28,7 @@ function WeaponController:init()
 	AnimationController = require(script.Parent.AnimationController)
 	CameraController = require(script.Parent.CameraController)
 	EffectsController = require(script.Parent.EffectsController)
+	ViewmodelController = require(script.Parent.ViewmodelController)
 
 	self._config = nil
 	self._weaponId = nil
@@ -97,8 +99,23 @@ function WeaponController:Equip(weaponId: string)
 	end
 	AnimationController:Play("Idle")
 
+	ViewmodelController:SetVisible(true)
+
 	-- Servidor passa a rastrear munição/cadência desta arma.
 	Net:FireServer("WeaponEquip", weaponId)
+end
+
+-- Guarda a arma na hora: esconde o viewmodel, zera a config e avisa o servidor.
+function WeaponController:Unequip()
+	if not self._config then return end
+
+	AnimationController:Stop("Idle")
+	ViewmodelController:SetVisible(false)
+	self._config = nil
+	self._weaponId = nil
+	self:_setState(STATES.IDLE)
+
+	Net:FireServer("WeaponUnequip")
 end
 
 function WeaponController:_setState(state: string)
